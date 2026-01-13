@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tính toán Chế độ NĐ 154 & 135</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #f4f7f6; padding: 20px; }
+        .container { max-width: 700px; margin: 0 auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h1 { color: #00695c; text-align: center; margin-bottom: 5px; }
+        .subtitle { text-align: center; color: #666; font-style: italic; margin-bottom: 25px; font-size: 0.9em; }
+        
+        .row { display: flex; gap: 15px; margin-bottom: 15px; }
+        .col { flex: 1; }
+        
+        label { display: block; font-weight: 600; color: #37474f; margin-bottom: 5px; }
+        input, select { width: 100%; padding: 12px; border: 1px solid #cfd8dc; border-radius: 6px; box-sizing: border-box; font-size: 15px; transition: 0.3s; }
+        input:focus { border-color: #009688; outline: none; box-shadow: 0 0 5px rgba(0,150,136,0.2); }
+        
+        .btn-group { display: flex; gap: 10px; margin-top: 20px; }
+        button { flex: 1; padding: 12px; border: none; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .btn-calc { background-color: #009688; color: white; }
+        .btn-calc:hover { background-color: #00796b; }
+        .btn-reset { background-color: #b0bec5; color: #37474f; }
+        .btn-reset:hover { background-color: #90a4ae; }
+
+        /* Kết quả */
+        .result-box { margin-top: 30px; padding: 25px; border-radius: 8px; display: none; animation: fadeIn 0.5s; }
+        .box-huru { background-color: #e0f2f1; border: 2px solid #009688; }
+        .box-thoiviec { background-color: #fff3e0; border: 2px solid #ff9800; }
+        
+        .result-header { font-size: 1.2em; font-weight: bold; text-align: center; margin-bottom: 15px; text-transform: uppercase; }
+        .text-huru { color: #00796b; }
+        .text-thoiviec { color: #e65100; }
+        
+        .info-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 1.05em; }
+        .formula { background: rgba(0,0,0,0.04); padding: 8px; border-radius: 4px; font-size: 0.9em; color: #546e7a; font-family: monospace; margin-bottom: 15px; border-left: 3px solid #b0bec5; }
+        
+        .total-highlight { font-size: 1.4em; color: #d32f2f; font-weight: bold; text-align: center; margin-top: 15px; padding-top: 15px; border-top: 1px dashed #999; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🛡️ Tính Toán Chế Độ NĐ 154</h1>
+    <p class="subtitle">Áp dụng cho đối tượng tinh giản biên chế & Lộ trình tuổi hưu NĐ 135</p>
+    
+    <label>Giới tính:</label>
+    <select id="gender">
+        <option value="male">Nam</option>
+        <option value="female">Nữ</option>
+    </select>
+
+    <div class="row" style="margin-top: 15px;">
+        <div class="col">
+            <label>Năm sinh:</label>
+            <input type="number" id="birthYear" value="1968" placeholder="VD: 1968">
+        </div>
+        <div class="col">
+            <label>Tháng sinh:</label>
+            <input type="number" id="birthMonth" value="1" min="1" max="12">
+        </div>
+    </div>
+
+    <label>Mức lương hiện hưởng (VNĐ):</label>
+    <input type="number" id="salary" value="10000000">
+
+    <label>Số năm đóng BHXH:</label>
+    <input type="number" id="yearsBHXH" value="30">
+
+    <div class="btn-group">
+        <button class="btn-reset" onclick="resetForm()">Làm mới</button>
+        <button class="btn-calc" onclick="calculate()">Tính toán Quyền lợi</button>
+    </div>
+
+    <div id="result" class="result-box"></div>
+</div>
+
+<script>
+    function formatMoney(amount) {
+        return parseInt(amount).toLocaleString('vi-VN') + ' VNĐ';
+    }
+
+    function resetForm() {
+        document.getElementById('birthYear').value = 1968;
+        document.getElementById('birthMonth').value = 1;
+        document.getElementById('yearsBHXH').value = 30;
+        document.getElementById('salary').value = 10000000;
+        document.getElementById('result').style.display = 'none';
+    }
+
+    // Hàm tính tuổi nghỉ hưu theo lộ trình NĐ 135
+    function getRetirementAge(gender, year) {
+        let ageY = 0;
+        let ageM = 0;
+
+        if (gender === 'male') {
+            // Nam: 60 -> 62 (Tăng 3 tháng/năm)
+            if (year <= 1960) { ageY = 60; ageM = 0; }
+            else if (year < 1966) {
+                // Công thức đơn giản hóa: 1961=60t3, 1962=60t6...
+                let diff = year - 1960;
+                ageY = 60; 
+                ageM = diff * 3;
+            } else { ageY = 62; ageM = 0; } // Từ 1966 trở đi là 62
+        } else {
+            // Nữ: 55 -> 60 (Tăng 4 tháng/năm)
+            if (year <= 1965) { ageY = 55; ageM = 0; }
+            else if (year < 1975) { // Thực tế lộ trình kéo dài hơn nhưng 1975 đã >58t
+                 // Công thức đơn giản hóa
+                let diff = year - 1965;
+                ageY = 55;
+                ageM = diff * 4;
+            } else { 
+                // Xử lý chính xác: Từ năm sinh nào thì full 60 tuổi?
+                // Theo bảng: Nữ sinh từ 1980 trở đi chắc chắn 60. 
+                // Trong code này ta tạm tính mốc 1975 theo logic tăng dần
+                if(year >= 1980) { ageY = 60; ageM = 0; }
+                else {
+                    let diff = year - 1965;
+                    ageY = 55;
+                    ageM = diff * 4;
+                }
+            }
+        }
+        
+        // Quy đổi tháng dư thành năm (Ví dụ 15 tháng -> 1 năm 3 tháng)
+        if (ageM >= 12) {
+            ageY += Math.floor(ageM / 12);
+            ageM = ageM % 12;
+        }
+        return { y: ageY, m: ageM };
+    }
+
+    function calculate() {
+        // 1. Lấy dữ liệu
+        const gender = document.getElementById('gender').value;
+        const year = parseInt(document.getElementById('birthYear').value);
+        const month = parseInt(document.getElementById('birthMonth').value);
+        const salary = parseFloat(document.getElementById('salary').value);
+        const bhxhYears = parseFloat(document.getElementById('yearsBHXH').value);
+
+        if (!year || !salary || !bhxhYears) { alert("Vui lòng nhập đủ thông tin!"); return; }
+
+        // 2. Tính thời điểm hưu chuẩn (NĐ 135)
+        const rule = getRetirementAge(gender, year);
+        
+        // Cộng tuổi vào ngày sinh
+        let retireYear = year + rule.y;
+        let retireMonth = month + rule.m;
+        
+        if (retireMonth > 12) {
+            retireYear += 1;
+            retireMonth -= 12;
+        }
+
+        const retireDate = new Date(retireYear, retireMonth - 1, 1);
+        const today = new Date();
+        
+        // Tính số năm nghỉ sớm (dùng decimal)
+        const yearsEarly = (retireDate - today) / (1000 * 60 * 60 * 24 * 365.25);
+
+        // 3. Xử lý hiển thị
+        const resDiv = document.getElementById('result');
+        let html = '';
+
+        // Phần thông tin chung về lộ trình hưu
+        html += `<p>📅 <strong>Tuổi nghỉ hưu theo NĐ 135:</strong> ${rule.y} tuổi ${rule.m} tháng</p>`;
+        html += `<p>🏁 <strong>Thời điểm nghỉ hưu đúng tuổi:</strong> Tháng ${retireMonth}/${retireYear}</p>`;
+        
+        if (yearsEarly <= 0) {
+            html += `<p style="color:red">⚠️ Bạn đã đủ tuổi hoặc quá tuổi nghỉ hưu. Không thuộc diện tinh giản biên chế nghỉ sớm.</p>`;
+            resDiv.innerHTML = html;
+            resDiv.className = 'result-box';
+            resDiv.style.display = 'block';
+            return;
+        }
+        
+        html += `<p>⏳ <strong>Thời gian nghỉ sớm:</strong> ${yearsEarly.toFixed(2)} năm</p><hr>`;
+
+        // 4. PHÂN LOẠI ĐỐI TƯỢNG (QUAN TRỌNG)
+        // Điều kiện về hưu trước tuổi: Sớm 2-5 năm VÀ Đóng BHXH >= 20 năm
+        const isEligibleForPension = (yearsEarly >= 2 && yearsEarly <= 5 && bhxhYears >= 20);
+
+        if (isEligibleForPension) {
+            // === TRƯỜNG HỢP 1: VỀ HƯU TRƯỚC TUỔI ===
+            resDiv.className = 'result-box box-huru';
+            html += `<div class="result-header text-huru">✅ ĐỦ ĐIỀU KIỆN VỀ HƯU TRƯỚC TUỔI</div>`;
+            
+            // A. Tính lương hưu
+            let rate = 45; 
+            let extraYears = bhxhYears - (gender === 'male' ? 20 : 15);
+            if (extraYears > 0) rate += extraYears * 2;
+            if (rate > 75) rate = 75;
+            
+            let pension = salary * rate / 100;
+            
+            html += `<div class="info-row"><span>1. Lương hưu hàng tháng (${rate}%):</span> <strong>${formatMoney(pension)}</strong></div>`;
+            html += `<div class="formula">CT: ${formatMoney(salary)} x ${rate}% (Không bị trừ tỷ lệ do nghỉ sớm)</div>`;
+
+            // B. Trợ cấp nghỉ sớm (5 tháng/năm)
+            let allowEarly = yearsEarly * 5 * salary;
+            html += `<div class="info-row"><span>2. Trợ cấp nghỉ hưu trước tuổi:</span> <strong>${formatMoney(allowEarly)}</strong></div>`;
+            html += `<div class="formula">CT: ${yearsEarly.toFixed(2)} năm x 5 tháng x ${formatMoney(salary)}</div>`;
+
+            // C. Trợ cấp thâm niên (5 tháng đầu + 0.5 tháng dư)
+            let namDu = Math.max(0, bhxhYears - 20);
+            let allowSeniority = (5 * salary) + (namDu * 0.5 * salary);
+            html += `<div class="info-row"><span>3. Trợ cấp thâm niên BHXH:</span> <strong>${formatMoney(allowSeniority)}</strong></div>`;
+            html += `<div class="formula">CT: (5 tháng + ${namDu} năm dư x 0.5) x ${formatMoney(salary)}</div>`;
+
+            // TỔNG
+            let total = allowEarly + allowSeniority;
+            html += `<div class="total-highlight">TỔNG TRỢ CẤP 1 LẦN: ${formatMoney(total)}</div>`;
+            html += `<p style="text-align:center; font-size:0.85em; margin-top:5px">(Chưa bao gồm lương hưu nhận hàng tháng)</p>`;
+
+        } else {
+            // === TRƯỜNG HỢP 2: THÔI VIỆC NGAY ===
+            resDiv.className = 'result-box box-thoiviec';
+            let reason = bhxhYears < 20 ? "Chưa đủ 20 năm BHXH" : "Tuổi đời chưa phù hợp (Không nằm trong khoảng 2-5 năm trước tuổi hưu)";
+            
+            html += `<div class="result-header text-thoiviec">⚠️ CHUYỂN SANG CHẾ ĐỘ THÔI VIỆC NGAY</div>`;
+            html += `<p style="text-align:center; margin-bottom:15px">Lý do: ${reason}</p>`;
+
+            // A. Trợ cấp tìm việc (3 tháng)
+            let jobAllowance = 3 * salary;
+            html += `<div class="info-row"><span>1. Trợ cấp tìm việc làm:</span> <strong>${formatMoney(jobAllowance)}</strong></div>`;
+            html += `<div class="formula">CT: 03 tháng x ${formatMoney(salary)}</div>`;
+
+            // B. Trợ cấp thâm niên (1.5 tháng/năm)
+            let seniorityAllowance = bhxhYears * 1.5 * salary;
+            html += `<div class="info-row"><span>2. Trợ cấp quá trình công tác:</span> <strong>${formatMoney(seniorityAllowance)}</strong></div>`;
+            html += `<div class="formula">CT: ${bhxhYears} năm x 1.5 tháng x ${formatMoney(salary)}</div>`;
+
+            // TỔNG
+            let total = jobAllowance + seniorityAllowance;
+            html += `<div class="total-highlight">TỔNG TIỀN NHẬN VỀ: ${formatMoney(total)}</div>`;
+            html += `<p style="text-align:center; font-size:0.85em; margin-top:5px; color:red">Lưu ý: Bạn KHÔNG có lương hưu hàng tháng ngay lập tức. Thời gian BHXH sẽ được bảo lưu.</p>`;
+        }
+
+        resDiv.innerHTML = html;
+        resDiv.style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
